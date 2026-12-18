@@ -30,8 +30,14 @@ class PhoronixTestSuite < Formula
   deny_network_access!
 
   def install
-    # Use homebrew's share directory
+    # Use homebrew's share directory and prefix for uniform `:all` bottles
     inreplace "phoronix-test-suite", "/usr/share/phoronix-test-suite/", "#{pkgshare}/"
+    inreplace %w[
+      phoronix-test-suite
+      pts-core/pts-core.php
+      pts-core/objects/client/pts_client.php
+      pts-core/objects/client/pts_external_dependencies.php
+    ], "/usr/local", HOMEBREW_PREFIX
 
     ENV["DESTDIR"] = buildpath/"dest"
     system "./install-sh", prefix
@@ -40,8 +46,6 @@ class PhoronixTestSuite < Formula
   end
 
   test do
-    cd pkgshare if OS.mac?
-
     # Work around issue directly running command on Linux CI by using spawn.
     # Error is "Forked child process failed: pid ##### SIGKILL"
     require "pty"
